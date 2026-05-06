@@ -1,0 +1,28 @@
+import org.apache.spark.sql.SparkSession
+
+object WordCount {
+  def main(args: Array[String]): Unit = {
+
+    // Create Spark Session
+    val spark = SparkSession.builder()
+      .appName("Word Count Program")
+      .master("local[*]")
+      .getOrCreate()
+
+    val sc = spark.sparkContext
+
+    // Read input file
+    val input = sc.textFile("input.txt")
+
+    // Perform word count
+    val words = input.flatMap(line => line.split(" "))
+    val wordPairs = words.map(word => (word, 1))
+    val wordCounts = wordPairs.reduceByKey(_ + _)
+
+    // Display result
+    wordCounts.collect().foreach(println)
+
+    // Stop Spark session
+    spark.stop()
+  }
+}

@@ -1,0 +1,65 @@
+# ----------------------------------------
+# 1. Import required libraries
+# ----------------------------------------
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+# ----------------------------------------
+# 2. Load dataset
+# ----------------------------------------
+df = pd.read_csv("iris.csv")
+
+print("First 5 rows:\n", df.head())
+
+# ----------------------------------------
+# 3. Data Preprocessing
+# ----------------------------------------
+
+# Missing values
+print("\nMissing Values:\n", df.isnull().sum())
+
+# Statistical summary
+print("\nStatistical Summary:\n", df.describe())
+
+# Data types
+print("\nData Types BEFORE conversion:\n", df.dtypes)
+
+# Dataset shape
+print("\nDataset Shape:", df.shape)
+
+# ----------------------------------------
+# 4. Variable Description
+# ----------------------------------------
+print("\nVariable Description:")
+print("Numeric: sepal_length, sepal_width, petal_length, petal_width")
+print("Categorical: species")
+
+# ----------------------------------------
+# 5. Data Formatting (Type Conversion)
+# ----------------------------------------
+
+# Convert numeric columns only if needed
+for col in ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']:
+    if df[col].dtype == 'object':
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+
+# Convert categorical column
+df['species'] = df['species'].astype('category')
+
+print("\nData Types AFTER conversion:\n", df.dtypes)
+
+# ----------------------------------------
+# 6. Data Normalization
+# ----------------------------------------
+scaler = MinMaxScaler()
+
+numeric_cols = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']
+
+df[numeric_cols] = scaler.fit_transform(df[numeric_cols])
+
+print("\nAfter Normalization:\n", df.head())
+
+# ----------------------------------------
+# END
+# ----------------------------------------

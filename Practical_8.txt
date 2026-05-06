@@ -1,0 +1,78 @@
+# ----------------------------------------
+# 1. Import libraries
+# ----------------------------------------
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score
+
+# ----------------------------------------
+# 2. Load dataset
+# ----------------------------------------
+df = pd.read_csv("iris.csv")   # ensure file path is correct
+print(df.head())
+
+# ----------------------------------------
+# 3. Features and Target
+# ----------------------------------------
+X = df.drop('species', axis=1)
+y = df['species']
+
+# Convert categorical target to numeric (0,1,2)
+y, labels = pd.factorize(y)
+print("\nClass labels mapping:", dict(enumerate(labels)))
+
+# ----------------------------------------
+# 4. Train-Test Split
+# ----------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)
+
+# ----------------------------------------
+# 5. Train Naïve Bayes Model
+# ----------------------------------------
+model = GaussianNB()
+model.fit(X_train, y_train)
+
+# ----------------------------------------
+# 6. Prediction
+# ----------------------------------------
+y_pred = model.predict(X_test)
+
+# ----------------------------------------
+# 7. Confusion Matrix
+# ----------------------------------------
+cm = confusion_matrix(y_test, y_pred)
+print("\nConfusion Matrix:\n", cm)
+
+# ----------------------------------------
+# 8. Overall Metrics (Multi-class)
+# ----------------------------------------
+accuracy = accuracy_score(y_test, y_pred)
+error_rate = 1 - accuracy
+precision = precision_score(y_test, y_pred, average='macro')
+recall = recall_score(y_test, y_pred, average='macro')
+
+print("\nAccuracy:", accuracy)
+print("Error Rate:", error_rate)
+print("Precision (macro):", precision)
+print("Recall (macro):", recall)
+
+# ----------------------------------------
+# 9. TP, FP, TN, FN (PER CLASS)
+# ----------------------------------------
+cm = confusion_matrix(y_test, y_pred)
+
+for i in range(len(cm)):
+    TP = cm[i][i]
+    FP = cm[:, i].sum() - TP
+    FN = cm[i, :].sum() - TP
+    TN = cm.sum() - (TP + FP + FN)
+
+    print("\nClass", i)
+    print("TP:", TP)
+    print("FP:", FP)
+    print("FN:", FN)
+    print("TN:", TN)
